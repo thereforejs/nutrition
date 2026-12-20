@@ -5,6 +5,11 @@ import type { ReportEntry } from "./report.ts";
 
 export interface NutritionInput {
   ingredients: Ingredient[];
+  /**
+   * Grams of the finished product when it weighs less than its ingredients: water that left in the
+   * oven. Its nutrients stay. Default: the sum of the amounts.
+   */
+  weight?: Value;
   /** Grams of one piece; adds `perPiece` to the result. */
   pieceWeight?: Value;
 }

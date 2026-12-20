@@ -106,6 +106,30 @@ per100g.fat; //       { exact: "0.5", rounded: "0.5", negligible: true, atMost: 
 Amounts are grams as they end up in the product; their sum is the product weight. Values are grams
 per 100 g, as a number or decimal text. Energy is always calculated, never passed.
 
+### When water leaves without a line of water
+
+Bread loses its baking loss off the water you added, so you pass the water less the loss and the sum
+is right. Shortbread has no water to take it from: the water in butter and egg leaves the oven, the fat
+and sugar stay. Pass the weight of the finished product, and the values are per 100 g of the biscuit,
+not of the dough:
+
+```ts
+import { C214200, Q611000 } from "@thereforejs/foods";
+
+calculateNutrition({
+  ingredients: [
+    { amount: 1000, per100g: C214200.per100g }, // wheat flour type 550
+    { amount: 670, per100g: Q611000.per100g }, // butter
+    { amount: 330, per100g: { carbohydrate: 100, sugars: 100 } }, // sugar
+  ],
+  weight: 1800, // 2000 g of dough, 10 % baking loss
+});
+```
+
+`weight` may only be lower than the sum: anything a product takes up, such as frying fat, is an
+ingredient. It can go down to the dry matter (fat, carbohydrate, fibre, protein, organic acids,
+sodium) and no further.
+
 | Option            | Default  | Meaning                                                                                                                                                                              |
 | ----------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `locales`         | `[]`     | imported locales, each adds its `text`; import only what you need                                                                                                                    |
@@ -174,17 +198,19 @@ try {
 }
 ```
 
-| Code                     | Params           | When                                                      |
-| ------------------------ | ---------------- | --------------------------------------------------------- |
-| `input.invalid`          |                  | the input is not `{ ingredients: [{ amount, per100g }] }` |
-| `options.invalid`        | `value`          | an option has a value it cannot have                      |
-| `value.invalid`          | `value`          | not a number or decimal text of at least 0                |
-| `value.unknownKey`       | `key`            | a key in `per100g` that is no nutrient (a typo, `energy`) |
-| `value.above100`         |                  | more than 100 g in 100 g (salt: more than 250 g)          |
-| `value.partExceedsWhole` | `part`, `whole`  | e.g. sugars above carbohydrate (Annex XV)                 |
-| `salt.sodiumMismatch`    | `salt`, `sodium` | both given and salt is not sodium × 2.5 (Annex I No 11)   |
-| `weight.zero`            |                  | the product weighs 0 g                                    |
-| `pieceWeight.zero`       |                  | a piece of 0 g                                            |
+| Code                      | Params                  | When                                                      |
+| ------------------------- | ----------------------- | --------------------------------------------------------- |
+| `input.invalid`           |                         | the input is not `{ ingredients: [{ amount, per100g }] }` |
+| `options.invalid`         | `value`                 | an option has a value it cannot have                      |
+| `value.invalid`           | `value`                 | not a number or decimal text of at least 0                |
+| `value.unknownKey`        | `key`                   | a key in `per100g` that is no nutrient (a typo, `energy`) |
+| `value.above100`          |                         | more than 100 g in 100 g (salt: more than 250 g)          |
+| `value.partExceedsWhole`  | `part`, `whole`         | e.g. sugars above carbohydrate (Annex XV)                 |
+| `salt.sodiumMismatch`     | `salt`, `sodium`        | both given and salt is not sodium × 2.5 (Annex I No 11)   |
+| `weight.zero`             |                         | the product weighs 0 g                                    |
+| `weight.aboveIngredients` | `weight`, `ingredients` | `weight` is more than the sum of the amounts              |
+| `weight.belowDryMatter`   | `weight`, `dryMatter`   | `weight` is less than what cannot leave the oven          |
+| `pieceWeight.zero`        |                         | a piece of 0 g                                            |
 
 ## License
 

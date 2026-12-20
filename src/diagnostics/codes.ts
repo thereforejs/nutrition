@@ -22,6 +22,16 @@ export const DIAGNOSTICS = {
   "weight.zero": rule({
     message: () => "the product weighs 0 g, there is nothing to calculate per 100 g",
   }),
+  "weight.aboveIngredients": rule<{ weight: string; ingredients: string }>({
+    source: "EuroFIR recipe calculation guideline: a weight change is water",
+    message: (p) =>
+      `the product weighs ${p.weight} g, more than its ingredients (${p.ingredients} g); what it takes up, such as frying fat, is an ingredient`,
+  }),
+  "weight.belowDryMatter": rule<{ weight: string; dryMatter: string }>({
+    source: "EuroFIR recipe calculation guideline: a weight change is water",
+    message: (p) =>
+      `the product weighs ${p.weight} g, less than the ${p.dryMatter} g of fat, carbohydrate, fibre, protein, organic acids and sodium that cannot leave it`,
+  }),
   "value.missing": rule({
     message: () => "the value is unknown (null), calculated without it",
   }),
