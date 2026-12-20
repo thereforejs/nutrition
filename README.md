@@ -122,7 +122,7 @@ calculateNutrition({
     { amount: 670, per100g: Q611000.per100g }, // butter
     { amount: 330, per100g: { carbohydrate: 100, sugars: 100 } }, // sugar
   ],
-  weight: 1760, // 2000 g of dough, 12 % baking loss
+  weight: 1800, // 2000 g of dough, 10 % baking loss
 });
 ```
 

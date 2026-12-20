@@ -32,7 +32,7 @@ export function withWeight<K extends NutrientKey>(
       ...params,
       ingredients: plain(totals.weight),
     });
-  const nutrients: Partial<Record<NutrientKey, (typeof totals.nutrients)[K]>> = totals.nutrients;
+  const nutrients: Partial<Record<NutrientKey, Decimal>> = totals.exact;
   const dryMatter = sum(
     DRY_MATTER.map((key) => nutrients[key]).filter((value) => value !== undefined),
   );

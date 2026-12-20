@@ -11,8 +11,10 @@ const PER_GRAM = decimal("0.01");
 export interface Totals<K extends NutrientKey> {
   /** The finished product: the sum of all amounts. */
   weight: Decimal;
-  /** Grams of each nutrient in the whole product. */
+  /** Grams of each nutrient in the whole product, at 12 decimals. */
   nutrients: Record<K, Decimal>;
+  /** The same before that rounding: bounds compare against these, not against six roundings. */
+  exact: Record<K, Decimal>;
   /** Energy of the whole product, summed per ingredient. */
   energy: { kJ: Decimal; kcal: Decimal };
   report: ReportEntry[];
@@ -59,6 +61,7 @@ export function sumNutrients<K extends NutrientKey>(
   if (all.salt) all.salt = saltOf(all.salt);
   // Sums stay exact; only the totals go back to 12 decimals, because per piece multiplies them
   // again by a weight of up to 12 decimals and decy holds 30.
+  const exact = { ...nutrients };
   for (const key of keys) nutrients[key] = round(nutrients[key], CALCULATION);
   energy = { kJ: round(energy.kJ, CALCULATION), kcal: round(energy.kcal, CALCULATION) };
   const report = keys
@@ -68,7 +71,7 @@ export function sumNutrients<K extends NutrientKey>(
       nutrient: key,
       ingredients: unknown.get(key) ?? [],
     }));
-  return { weight, nutrients, energy, report };
+  return { weight, nutrients, exact, energy, report };
 }
 
 // SPEC 3.2: a missing key is 0, `null` is unknown and calculated without. Salt is summed as sodium.

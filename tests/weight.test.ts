@@ -67,6 +67,24 @@ describe("weight: the finished product weighs less than its ingredients, water l
     ).toMatchObject({ params: { weight: "1700", dryMatter: "1742.8" } });
   });
 
+  test.each<[string, Ingredient["per100g"]]>([
+    ["organic acids", { organicAcids: 10 }],
+    ["sodium", { sodium: 10 }],
+    ["sodium given as salt", { salt: 25 }],
+  ])("%s stay in the product", (_, per100g) => {
+    const ingredients = [{ amount: 100, per100g }];
+    expect(() => calculateNutrition({ ingredients, weight: 10 })).not.toThrow();
+    expect(diagnosticOf(() => calculateNutrition({ ingredients, weight: 9 }))).toMatchObject({
+      code: "weight.belowDryMatter",
+      params: { dryMatter: "10" },
+    });
+  });
+
+  test("a weight equal to the dry matter is not refused by the rounding of each sum", () => {
+    const ingredients = [{ amount: "100.000000000001", per100g: { fat: 50, carbohydrate: 50 } }];
+    expect(() => calculateNutrition({ ingredients, weight: "100.000000000001" })).not.toThrow();
+  });
+
   test("an unknown value adds no dry matter, like it adds no nutrient", () => {
     const ingredients = [{ amount: 100, per100g: { fat: null, carbohydrate: 50 } }];
     expect(() => calculateNutrition({ ingredients, weight: 50 })).not.toThrow();
