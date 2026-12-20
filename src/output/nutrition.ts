@@ -7,6 +7,7 @@ import { saltOf } from "../core/salt.ts";
 import { shareOf } from "../core/share.ts";
 import { sumNutrients, type Totals } from "../core/sum.ts";
 import { isRecord, toDecimal } from "../core/value.ts";
+import { withWeight } from "../core/weight.ts";
 import { fail } from "../diagnostics/fail.ts";
 import type {
   Declaration,
@@ -54,7 +55,10 @@ export function calculateNutrition(
     ...ANNEX_XV.filter((key) => MANDATORY.has(key) || voluntary.has(key)),
     "sodium" as const,
   ];
-  const totals = sumNutrients(input.ingredients, [...new Set([...keys, ...ENERGY_KEYS])]);
+  const totals = withWeight(
+    sumNutrients(input.ingredients, [...new Set([...keys, ...ENERGY_KEYS])]),
+    input.weight,
+  );
   const per100g = declare(totals, decimal("100"), keys, resolved);
   const statement = resolved.referenceIntake
     ? { referenceIntakeStatement: localized(resolved, (locale) => locale.labels.referenceIntake) }

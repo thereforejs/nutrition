@@ -25,7 +25,8 @@ database such as the optional data package (section 8).
 **It is not:**
 
 - a recipe resolver. Nested recipes, baking loss, water loss and dough leftovers are resolved before
-  the library is called. Its input is a flat list in final grams (section 3.1);
+  the library is called. Its input is a flat list in final grams (section 3.1), and the weight of the
+  finished product when water left it without a line of water to take it from (section 3.1);
 - an estimator. It never fills a gap with a guess (section 3.2);
 - a label layout, a printer or a network client;
 - a part of [foodlabel](https://github.com/thereforejs/foodlabel). Neither library depends on the other;
@@ -59,8 +60,20 @@ A flat list. Per ingredient:
   or any other change of weight.
 - `per100g`: its nutrient values per 100 g (section 3.2).
 
-**The sum of all amounts is the weight of the finished product.** There is no second weight input that
-could disagree with it.
+**The sum of all amounts is the weight of the finished product**, unless `weight` says it weighs less.
+
+`weight` (optional, grams): the finished product when water left it and no ingredient line carries
+that water. Shortbread is the case: no water added, the water in butter and egg leaves the oven, the
+fat and sugar stay (EuroFIR recipe guideline: a weight change is water). The nutrients are the sums of
+4.1 as always; only the weight they are shared by changes, so per 100 g is per 100 g of the biscuit.
+It cannot disagree with the amounts:
+
+- above their sum is refused (`weight.aboveIngredients`): what a product takes up, such as frying fat,
+  is an ingredient;
+- below the dry matter is refused (`weight.belowDryMatter`): fat, carbohydrate (with polyols and
+  erythritol), fibre, protein, organic acids and sodium cannot leave. Alcohol can, like water. An
+  unknown value adds nothing, as in the sums;
+- 0 g is `weight.zero`; equal to the sum changes nothing.
 
 Values come in as a JavaScript number or as plain decimal text (`"1.2"`); callers never need decy.
 They are read exactly at the boundary: a number by its shortest decimal (`0.1` is 0.1, not the binary
@@ -312,7 +325,10 @@ Every rule gets a red test before the code and a sabotage probe after.
    - scaling every amount by the same factor does not change the values per 100 g;
    - the order of the ingredients does not change the result;
    - splitting an ingredient into two with the same values does not change the result;
-   - an ingredient of pure water lowers every value per 100 g and never raises one.
+   - an ingredient of pure water lowers every value per 100 g and never raises one;
+   - a lower `weight` never lowers a value per 100 g.
+7. **Weight:** shortbread at 12 % loss per 100 g and per piece, equal to the sum, down to the dry
+   matter, and each refusal of 3.1.
 
 ---
 
@@ -320,7 +336,8 @@ Every rule gets a red test before the code and a sabotage probe after.
 
 - No dependency between foodlabel and nutrition, in either direction (2026-10-24).
 - Input is a flat list in final grams; their sum is the product weight. No baking loss, no water model
-  (2026-10-24).
+  (2026-10-24). Except an optional `weight` below the sum, for water that left without a line of
+  water to take it from (Flo, 2026-12-20).
 - Energy is calculated, never input (2026-10-24).
 - Sodium or salt per ingredient; both only when they agree exactly (2026-10-24).
 - Optional piece weight in grams (2026-10-24).
